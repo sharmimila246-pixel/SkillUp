@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Colors from Image */
+  --primary: #00A896;
+  --primary-light: #4DB6AC;
+  --primary-dark: #00695C;
+  --navy: #1A202C;
+  --secondary: #26A69A;
+  --accent: #E0F2F1;
+  
+  /* Background: Soft cyan/white gradient with blobs */
+  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(0, 168, 150, 0.05) 0%, transparent 20%),
+                 radial-gradient(circle at 90% 80%, rgba(77, 182, 172, 0.1) 0%, transparent 25%),
+                 linear-gradient(135deg, #F0F9F8 0%, #FFFFFF 100%);
+  
+  --surface: #FFFFFF;
+  --surface-muted: rgba(245, 247, 249, 0.5);
+  
+  --text-main: #1A202C;
+  --text-muted: #718096;
+  --text-on-primary: #FFFFFF;
+  
+  --border: rgba(224, 230, 237, 0.6);
+  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 32px;
+  --radius-full: 9999px;
+
+  font-family: 'Outfit', 'Inter', sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+
+  color-scheme: light;
+  color: var(--text-main);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  width: 100%;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
