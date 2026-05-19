@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Send, User, Users as GroupsIcon, Loader } from 'lucide-react';
+import { Send, User, Users as GroupsIcon, Loader, AlertTriangle, X } from 'lucide-react';
 
 const Chat = () => {
   const { id } = useParams(); // Can be userId or groupId
@@ -15,6 +15,10 @@ const Chat = () => {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const messagesEndRef = useRef(null);
+  
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportForm, setReportForm] = useState({ reason: '', description: '' });
+  const [reportSubmitting, setReportSubmitting] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -60,6 +64,30 @@ const Chat = () => {
     }
   };
 
+  const handleReportSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) return alert('Please login to report');
+    if (!reportForm.reason) return alert('Please select a reason');
+    setReportSubmitting(true);
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:5000/api/reports', {
+        reportedId: id, // For direct messages, id is the user ID. We shouldn't use this for group.
+        reason: reportForm.reason,
+        description: reportForm.description
+      }, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      alert('Report submitted successfully. We will review it shortly.');
+      setReportModalOpen(false);
+      setReportForm({ reason: '', description: '' });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to submit report');
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
   return (
     <div className="container" style={{ padding: '2rem 0', height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column' }}>
       <div className="glass" style={{ flex: 1, display: 'flex', flexDirection: 'column', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
@@ -69,9 +97,23 @@ const Chat = () => {
             {isGroup ? <GroupsIcon size={20} /> : <User size={20} />}
           </div>
           <div>
-            <h3 style={{ margin: 0 }}>{name}</h3>
-            <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>{isGroup ? 'Group Chat' : 'Direct Message'}</span>
+            <h3 style={{ margin: 0, color: 'var(--navy)' }}>{name}</h3>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>{isGroup ? 'Group Chat' : 'Direct Message'}</span>
           </div>
+          {!isGroup && (
+            <button 
+              onClick={() => {
+                if (!user) {
+                  alert('Please login to report this user');
+                  return;
+                }
+                setReportModalOpen(true);
+              }} 
+              style={{ marginLeft: 'auto', background: '#FFF0F0', color: '#D32F2F', padding: '6px 12px', borderRadius: 'var(--radius-full)', fontWeight: 700, fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid #FFCDD2', cursor: 'pointer' }}
+            >
+              <AlertTriangle size={14} /> Report User
+            </button>
+          )}
         </div>
 
         {/* Messages Area */}
@@ -140,6 +182,53 @@ const Chat = () => {
           </button>
         </form>
       </div>
+
+      {/* Report Modal */}
+      {reportModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div className="glass" style={{ background: 'white', padding: '2rem', borderRadius: 'var(--radius-lg)', width: '90%', maxWidth: '400px', position: 'relative' }}>
+            <button onClick={() => setReportModalOpen(false)} style={{ position: 'absolute', top: '15px', right: '15px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+              <X size={20} />
+            </button>
+            <h3 style={{ color: '#D32F2F', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
+              <AlertTriangle size={24} /> Report User
+            </h3>
+            <form onSubmit={handleReportSubmit}>
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Reason for reporting</label>
+                <select 
+                  value={reportForm.reason}
+                  onChange={(e) => setReportForm({...reportForm, reason: e.target.value})}
+                  required
+                  style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', outline: 'none' }}
+                >
+                  <option value="">Select a reason...</option>
+                  <option value="Inappropriate Content">Inappropriate Content</option>
+                  <option value="Harassment or Bullying">Harassment or Bullying</option>
+                  <option value="Spam or Scam">Spam or Scam</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Additional Details (Optional)</label>
+                <textarea 
+                  value={reportForm.description}
+                  onChange={(e) => setReportForm({...reportForm, description: e.target.value})}
+                  placeholder="Provide more details about the issue..."
+                  style={{ width: '100%', padding: '0.8rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', minHeight: '80px', outline: 'none' }}
+                />
+              </div>
+              <button 
+                type="submit" 
+                disabled={reportSubmitting}
+                style={{ width: '100%', background: '#D32F2F', color: 'white', padding: '0.8rem', borderRadius: 'var(--radius-sm)', fontWeight: 700, border: 'none', cursor: reportSubmitting ? 'default' : 'pointer', opacity: reportSubmitting ? 0.7 : 1 }}
+              >
+                {reportSubmitting ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -11,6 +11,7 @@ import chatRoutes from './routes/chat.js';
 import accountantRoutes from './routes/accountant.js';
 import publicDashboardRoutes from './routes/publicDashboard.js';
 import feedbackRoutes from './routes/feedback.js';
+import reportRoutes from './routes/reports.js';
 
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -35,6 +36,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/accountant', accountantRoutes);
 app.use('/api/public-dashboard', publicDashboardRoutes);
 app.use('/api/feedback', feedbackRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.get('/', (req, res) => {
   res.send('SkillUp API is running...');

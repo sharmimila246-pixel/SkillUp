@@ -3,6 +3,7 @@ import Group from './Group.js';
 import Request from './Request.js';
 import Message from './Message.js';
 import Feedback from './Feedback.js';
+import Report from './Report.js';
 
 // User <-> User (Connections Many-to-Many)
 User.belongsToMany(User, { as: 'Connections', through: 'UserConnections', foreignKey: 'userId', otherKey: 'connectionId' });
@@ -40,4 +41,11 @@ Feedback.belongsTo(User, { foreignKey: 'userId', as: 'User' });
 Feedback.belongsTo(User, { foreignKey: 'fromUserId', as: 'FromUser' });
 User.hasMany(Feedback, { foreignKey: 'fromUserId', as: 'SentFeedbacks' });
 
-export { User, Group, Request, Message, Feedback };
+// Report <-> User
+User.hasMany(Report, { foreignKey: 'reporterId', as: 'SubmittedReports' });
+Report.belongsTo(User, { foreignKey: 'reporterId', as: 'Reporter' });
+
+User.hasMany(Report, { foreignKey: 'reportedId', as: 'ReceivedReports' });
+Report.belongsTo(User, { foreignKey: 'reportedId', as: 'ReportedUser' });
+
+export { User, Group, Request, Message, Feedback, Report };
